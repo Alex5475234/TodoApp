@@ -3,3 +3,4 @@
 [niedrig] Zeiterfassung dokumentieren
 [hoch] Zeitbuchung für Aufgabe Q korrigieren
 [mittel] Arbeitspaket Freigabe anlegen
+[niedrig] Hilfetext zur Wochenplanung ergänzen
