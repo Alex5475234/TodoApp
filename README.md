@@ -1,4 +1,4 @@
-# TodoApp
+# TodoApp für APZ
 
 UE Software Engineering · WS 2026/27 · Übung 4 · Gruppe P-05
 
