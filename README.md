@@ -1,180 +1,117 @@
 # TodoApp für APZ – Aufgaben mit Prioritäten
 
-UE Software Engineering · WS 2026/27 · Übung 4 · Gruppe P-05
+UE Software Engineering WS 2026/27 · Übung 4 · Gruppe P-05
 
-In [todo.txt](todo.txt) steht pro Zeile eine Aufgabe aus dem APZ-Projekt
-(Aufgabenplanung und Zeiterfassung).
-Die Priorität steht am Zeilenanfang in eckigen Klammern. Es gibt acht Aufgaben,
-davon drei mit hoher, drei mit mittlerer und zwei mit niedriger Priorität.
-
-| Aufruf im Projektordner | Ergebnis |
-| --- | --- |
-| `sh filtern.sh hoch` | Zeigt die drei Aufgaben mit hoher Priorität. Auch `mittel` und `niedrig` sind möglich. |
-| `sh zaehlen.sh` | Zählt die Aufgaben je Priorität und gibt die Gesamtsumme aus. |
-
-Die Skripte benötigen eine Shell und `awk`. Mit `git log --oneline --graph --all`
-lässt sich der Ablauf der Übung nachvollziehen.
+Die [TodoApp](https://github.com/Alex5475234/TodoApp) besteht aus einer Aufgabenliste und zwei kleinen Shellskripten zum Filtern und Zählen. Die Aufgaben in [todo.txt](todo.txt) beziehen sich auf das Projekt APZ (Aufgabenplanung und Zeiterfassung).
 
 ## 1. Ein neues Projekt erstellen
 
-**Was unterscheidet Working Directory, Staging Area und Repository?**\
-Im Arbeitsverzeichnis bearbeite ich die Dateien. Die Staging Area (der Index)
-enthält den für den nächsten Commit vorgemerkten Stand. Im Repository speichert
-Git die Commits und ihre Verknüpfungen.
+`git init -b main` legte im Ordner `TodoApp` das Repository an. In `todo.txt` standen anfangs drei Aufgaben zu den Anforderungen, zur Wochenplanung und zur Zeiterfassung.
 
-**Warum braucht man `git add`?**\
-Ein normaler Commit übernimmt den Inhalt des Index. Mit `git add README.md todo.txt`
-wurden genau diese beiden Dateien für den ersten Commit ausgewählt. Spätere
-Änderungen an ihnen muss man erneut vormerken.
+Zunächst lagen `README.md` und `todo.txt` nur im **Arbeitsverzeichnis** (Working Directory). Dort werden die Dateien bearbeitet. `git status` zeigte beide unter „Untracked files“ an.
 
-**Welche Informationen enthält ein Commit?**\
-Er verweist auf den Projektstand und seine Vorgänger. Außerdem enthält er
-Autor, Committer, Zeitangaben und Nachricht. Der erste Commit `91deaa5` hat
-keinen Vorgänger.
+Mit `git add README.md todo.txt` kam der Inhalt beider Dateien in die **Staging Area** (Index). Daraus erstellt Git den nächsten Commit. Eine später ergänzte Zeile kommt erst nach erneutem `git add` dazu.
+
+Im **Repository** bleibt der Projektstand über den Commit abrufbar. Ein Commit enthält außerdem Autor, Committer, Zeitangaben, eine Nachricht und Verweise auf seine Vorgänger. Der erste Commit (`91deaa5`) hat noch keinen Vorgänger.
 
 ## 2. Änderungen nachvollziehen
 
-**Was zeigt `git diff` an?**\
-Ohne weitere Argumente vergleicht es die verfolgten Dateien im Arbeitsverzeichnis
-mit dem Index. In `todo.txt` waren die zwei neuen Aufgaben mit `+` markiert.
+Als Nächstes kamen „Zeitbuchung korrigieren“ und „Arbeitspaket Freigabe anlegen“ dazu. Zuerst zeigte `git diff` beide Zeilen mit einem Pluszeichen an. Nach `git add todo.txt` blieb `git diff` leer, weil der Inhalt der Datei jetzt mit dem Index übereinstimmte.
 
-**Wie unterscheidet sich `git diff --staged` davon?**\
-Es vergleicht den Index mit dem letzten Commit. Nach `git add todo.txt` zeigte
-nur noch `git diff --staged` die beiden neuen Zeilen.
+| Befehl | Vergleich | Vor `git add todo.txt` | Danach |
+| --- | --- | --- | --- |
+| `git diff` | Arbeitsverzeichnis und Index | Zwei neue Zeilen | Keine Ausgabe |
+| `git diff --staged` | Index und letzter Commit | Keine Ausgabe | Zwei neue Zeilen |
 
-**Warum sind aussagekräftige Commit-Nachrichten wichtig?**\
-Schon im kurzen Log erkennt man, welcher Commit eine bestimmte Änderung enthält.
-So findet man etwa die Zeitkorrektur und das Arbeitspaket in `852553c`.
+In `git log --oneline` lässt sich der Commit `852553c` am Text „Zeitkorrektur und Arbeitspaket zur Liste hinzufügen“ erkennen. Bei „Update“ müsste man erst die Änderungen öffnen.
 
 ## 3. Einen Fehler rückgängig machen
 
-**Was unterscheidet `git restore` und `git restore --staged`?**\
-`git restore todo.txt` holt den Stand aus dem Index ins Arbeitsverzeichnis.
-`git restore --staged todo.txt` setzt den Index auf den letzten Commit zurück.
-Die bearbeitete Datei bleibt dabei erhalten.
+Beim ersten Versuch wurden die Zeilen 2 bis 4 gelöscht. Im Index standen noch alle fünf Aufgaben. `git restore todo.txt` holte diesen Stand zurück und verwarf damit alle noch nicht vorgemerkten Änderungen an der Datei.
 
-**Welche Änderungen gehen beim Wiederherstellen verloren?**\
-Beim ersten Befehl gehen die noch nicht vorgemerkten Änderungen der Datei
-verloren. So kamen die drei versehentlich gelöschten Zeilen zurück. Beim
-anschließenden Entfernen aus dem Index blieb der Zusatz „für Aufgabe Q“
-in der Datei stehen. Er wurde danach erneut vorgemerkt und in `bed0eed` gespeichert.
+Beim zweiten Versuch sollte der Zusatz „für Aufgabe Q“ in der Datei bleiben, aber vorerst nicht in den nächsten Commit kommen.
 
-## 4. Ein Feature auf einem Branch entwickeln
+    $ git add todo.txt
+    $ git status --short
+    M  todo.txt
+    $ git restore --staged todo.txt
+    $ git status --short
+     M todo.txt
 
-**Warum verwendet man Branches?**\
-Ein Branch ist ein beweglicher Verweis auf einen Commit. Auf `feature-priorities`
-konnten die Prioritäten in zwei Schritten ergänzt werden, während `main`
-weiter auf die Liste ohne Prioritäten zeigte.
+Das `M` wechselte von der ersten Spalte (Index) in die zweite (Arbeitsverzeichnis). Git setzte nur den Index zurück. In der Datei blieb der Zusatz bis zum nächsten Commit (`bed0eed`) erhalten.
 
-**Was passiert beim Branchwechsel mit den Dateien?**\
-`git switch` passt Index und verfolgte Dateien an den Zielbranch an. Lokale
-Änderungen können mitkommen. Würden sie überschrieben, bricht Git den Wechsel
-normalerweise ab.
+## 4. Prioritäten auf einem eigenen Branch ergänzen
 
-**Was bringt ein eigener Feature-Branch?**\
-Die Änderungen lassen sich vor der Übernahme getrennt prüfen und testen.
-`git diff bed0eed 63b51cf -- todo.txt` zeigt alle fünf neu vergebenen Prioritäten.
+Ein Branch ist ein beweglicher Verweis auf einen Commit. Direkt nach `git branch feature-priorities` zeigten beide Branches auf `bed0eed`. Nach dem Wechsel mit `git switch feature-priorities` rückte bei jedem Commit nur der neue Branch vor.
 
-## 5. Das Feature integrieren
+Zuerst erhielten zwei Aufgaben die Priorität `[hoch]` (`3e53cbd`). Im zweiten Commit (`63b51cf`) bekamen die Wochenplanung und das Arbeitspaket die Priorität `[mittel]`, die Dokumentation erhielt `[niedrig]`.
 
-**Was passiert bei einem Merge?**\
-Git integriert die Änderungen des angegebenen Branches in den aktuellen Branch.
-Haben sich beide Seiten weiterentwickelt, führt Git ihre Änderungen anhand des
-gemeinsamen Ausgangspunkts zusammen und erstellt üblicherweise einen Merge-Commit.
+Nach `git switch main` waren in `todo.txt` wieder die fünf Aufgaben ohne Prioritäten zu sehen. Beim Wechsel passt Git die verfolgten Dateien und den Index an den Zielbranch an. Lokale Änderungen können erhalten bleiben. Würde Git sie überschreiben, bricht es den Wechsel normalerweise ab.
 
-**Was ist ein Fast-Forward-Merge?**\
-Seit der Abzweigung hatte es auf `main` keine weiteren Commits gegeben.
-Darum konnte Git `main` von `bed0eed` auf `63b51cf` vorrücken. Ein eigener
-Merge-Commit war dafür nicht nötig.
+Auf dem eigenen Branch ließ sich die Funktion in zwei Schritten entwickeln. Vor der Übernahme konnte man mit `git diff main feature-priorities` alle fünf Zuordnungen zusammen prüfen. Die ursprüngliche Liste auf `main` blieb bis dahin unverändert.
 
-**Warum kann der Feature-Branch danach gelöscht werden?**\
-Beide Commits sind über `main` erreichbar. `git branch -d feature-priorities`
-entfernte nur den Branch-Namen.
+## 5. Die Prioritäten in main übernehmen
+
+Ein Merge übernimmt die Änderungen eines anderen Branches in den aktuellen Branch. Hier war `main` ausgecheckt. Die Option `--ff-only` ließ nur einen Fast-Forward zu.
+
+    $ git merge --ff-only feature-priorities
+    Updating bed0eed..63b51cf
+    Fast-forward
+     todo.txt | 10 +++++-----
+     1 file changed, 5 insertions(+), 5 deletions(-)
+
+Auf `main` war seit der Abzweigung kein weiterer Commit entstanden. Git konnte den Verweis daher von `bed0eed` auf `63b51cf` verschieben. Das ist ein **Fast-Forward**. Ein eigener Merge-Commit war dafür nicht nötig.
+
+Die Liste enthielt weiterhin fünf Aufgaben. Die zehn Änderungen in der Ausgabe ergeben sich daraus, dass Git für jede Zeile die alte Fassung entfernt und die neue einfügt. Beide Commits waren nun über `main` erreichbar. Mit `git branch -d feature-priorities` ließ sich der Branch löschen, ohne die Änderungen zu verlieren.
 
 ## 6. Einen Merge-Konflikt lösen
 
-**Wann entsteht ein Merge-Konflikt?**\
-Ein Konflikt entsteht, wenn Git Änderungen nicht eindeutig zusammenführen kann. Hier änderten
-`main` und `feature-layout` unabhängig voneinander die erste Zeile der README.
+Diesmal änderte sich auf beiden Branches dieselbe Zeile in `README.md`. Bei `git merge feature-layout` konnte Git nicht entscheiden, welche Überschrift gelten sollte. `git status` meldete „both modified“. Git markierte die beiden Varianten direkt in der Datei.
 
-**Wie kennzeichnet Git die widersprüchlichen Änderungen?**\
-`git status` meldete `both modified`. In der Datei stand zwischen
-`<<<<<<< HEAD` und `=======` der Titel „TodoApp für APZ“. Darunter folgte
-„TodoApp – Aufgaben mit Prioritäten“ bis zur Markierung `>>>>>>> feature-layout`.
+    <<<<<<< HEAD
+    # TodoApp für APZ
+    =======
+    # TodoApp – Aufgaben mit Prioritäten
+    >>>>>>> feature-layout
 
-**Wie wurde der Konflikt gelöst?**\
-Beide Titel wurden zur heutigen Überschrift kombiniert und die Markierungen
-entfernt. Nach `git add README.md` schloss `git commit` den Merge ab.
-`git show --cc 136643d` zeigt die Lösung im Vergleich zu beiden Vorgängern.
+Oberhalb der Trennlinie stand die Fassung von `main`, darunter jene von `feature-layout`. Die gemeinsame Überschrift „TodoApp für APZ – Aufgaben mit Prioritäten“ enthält beide Zusätze. Nach dem Entfernen der Markierungen wurde die Datei mit `git add README.md` vorgemerkt und der Merge mit `git commit` abgeschlossen.
 
-## 7. Einen Commit korrigieren
+Der Merge-Commit `136643d` hat zwei Vorgänger. Mit `git show --cc 136643d` lässt sich die gemeinsame Überschrift mit beiden ursprünglichen Fassungen vergleichen.
 
-**Wie funktioniert `git revert`?**\
-Git wendet die Gegenänderung zu einem Commit an. In `09f533b` war „mittel“
-absichtlich als „mittell“ geschrieben. `git revert HEAD` stellte „mittel“ wieder her.
+## 7. Einen bereits gespeicherten Fehler korrigieren
 
-**Warum entsteht dabei ein neuer Commit?**\
-Fehler und Korrektur bleiben getrennt nachvollziehbar. Andere können die
-Korrektur `ce5d2c5` wie jede andere Änderung übernehmen.
+Im Commit `09f533b` enthielt die Priorität der Wochenplanung absichtlich einen Tippfehler. `git revert HEAD` kehrte die Änderung um. Der Ausschnitt aus `git show ce5d2c5` zeigt die Korrektur.
 
-**Was unterscheidet `revert` und `reset`?**\
-`revert` ergänzt die Historie. `git reset <Commit>` verschiebt den aktuellen
-Branch auf den gewählten Stand und setzt den Index zurück. Mit `--soft` bleibt
-der Index erhalten, mit `--hard` wird auch das Arbeitsverzeichnis zurückgesetzt.
-Für bereits geteilte Commits ist
-`revert` meist die einfachere Wahl.
+    -[mittell] Wochenplanung testen
+    +[mittel] Wochenplanung testen
+
+Durch den neuen Commit bleiben Fehler und Korrektur nachvollziehbar. Wer die fehlerhafte Version bereits übernommen hat, kann die Korrektur wie jede andere Änderung mit `git pull` nachholen.
+
+`git reset <Commit>` verschiebt den aktuellen Branch auf den gewählten Stand. Mit `--soft` bleiben Index und Arbeitsverzeichnis erhalten. Standardmäßig setzt Git auch den Index zurück. Mit `--hard` werden zusätzlich die von Git verwalteten Dateien im Arbeitsverzeichnis zurückgesetzt.
 
 ## 8. Änderungen zwischenspeichern
 
-**Wozu dient `git stash`?**\
-`git stash` legt lokale Änderungen an verfolgten Dateien vorübergehend beiseite und
-stellt den Stand des letzten Commits wieder her. Neue, noch nicht verfolgte
-Dateien nimmt `git stash -u` ebenfalls mit.
+Ein Stash ist praktisch, wenn man mitten in der Arbeit den Branch wechseln muss. Vor dem Wechsel zu `feature-layout` sicherte `git stash` die Zeile „Hilfetext zur Wochenplanung ergänzen“ ohne Zwischencommit. `git status` zeigte ein sauberes Arbeitsverzeichnis, `git stash list` einen Eintrag.
 
-**Wann ist das sinnvoll?**\
-Vor einem kurzfristigen Branchwechsel, wenn die Arbeit noch unfertig ist.
-Die Aufgabe zum Hilfetext lag während des Wechsels zu `feature-layout` im Stash.
-Zurück auf `main` wurde sie wiederhergestellt und in `a8ff7c3` gespeichert.
-
-**Was unterscheidet `git stash apply` und `git stash pop`?**\
-`apply` behält den Eintrag. `pop` entfernt ihn nach erfolgreicher Anwendung.
-Bei einem Konflikt bleibt der Eintrag auch bei `pop` erhalten.
+Zurück auf `main` stellte `git stash pop` die Zeile wieder her und entfernte den Eintrag. Bei einem Konflikt wäre er erhalten geblieben. `git stash apply` behält den Eintrag auch bei erfolgreicher Übernahme. Die sechste Aufgabe ist im Commit `a8ff7c3` enthalten.
 
 ## 9. Mit einem Remote-Repository arbeiten
 
-**Was unterscheidet ein lokales und ein Remote-Repository?**\
-Das lokale Repository liegt auf dem eigenen Rechner und erlaubt Commits
-auch offline. Das gemeinsame Repository auf GitHub ist hier unter dem Namen
-`origin` eingebunden.
+Im lokalen Repository kann man auch offline committen. Das private Repository auf GitHub dient dem Austausch und ist lokal unter dem Namen `origin` eingebunden.
 
-**Wie unterscheiden sich `git fetch` und `git pull`?**\
-`fetch` aktualisiert unter anderem `origin/main`. Der lokale Branch `main`
-bleibt dabei unverändert. `pull` holt die Änderungen und integriert sie
-anschließend. So kam der im Webeditor erstellte Test der Löschsperre
-(`3537ebc`) mit `git pull --ff-only` in die lokale Liste.
+Im GitHub-Webeditor kam die Aufgabe „Löschsperre bei gebuchter Zeit testen“ hinzu (`3537ebc`). `git fetch origin` aktualisierte `origin/main` und ließ den lokalen Branch `main` unverändert. Damit enthielt `origin/main` bereits sieben Aufgaben, die lokale Datei aber noch sechs. Der Unterschied war mit `git diff main origin/main` sichtbar.
 
-**Was passiert bei `git push`?**\
-Git überträgt die fehlenden Objekte und fordert den Server auf, den Zielbranch
-zu aktualisieren. So gelangte die lokal ergänzte Prüfung des Paketfortschritts
-(`d303966`) auf GitHub.
+`git pull` holt Änderungen und integriert sie in den aktuellen Branch. Danach waren auch lokal sieben Aufgaben vorhanden. Die achte Aufgabe „Fortschritt des Arbeitspakets prüfen“ entstand lokal (`d303966`). `git push` übertrug die fehlenden Git-Objekte und aktualisierte `main` auf GitHub.
 
-## 10. Im Team arbeiten
+## 10. Zusammenarbeit über Pull Requests
 
-**Wie können mehrere Entwickler gleichzeitig arbeiten?**\
-Jeder arbeitet in einer eigenen Kopie auf einem eigenen Branch. Für die Simulation
-wurden zwei GitHub-Konten verwendet. `Alex5475234` entwickelte den Filter,
-`lapwing934` die Zählfunktion. Beide Branches starteten bei `d303966`.
-Nach je zwei Commits, dem Push und der Prüfung beider Pull Requests wurden
-die Änderungen in `main` integriert. Anschließend wurden beide lokalen Kopien
-mit `git pull --ff-only` abgeglichen.
+Für die Simulation kamen zwei GitHub-Konten mit je einer lokalen Kopie zum Einsatz. Beide Branches gingen von `d303966` aus. So ließen sich Filter und Zählfunktion unabhängig entwickeln und nach jeweils zwei Commits auf GitHub übertragen.
 
-**Wozu dienen Pull Requests bzw. Merge Requests?**\
-Sie zeigen die Unterschiede zum Zielbranch und bündeln die Rückmeldungen vor
-dem Merge. Bei [#1](https://github.com/Alex5475234/TodoApp/pull/1) wurde der
-Filter auch mit einer ungültigen Priorität geprüft. Bei
-[#2](https://github.com/Alex5475234/TodoApp/pull/2) ging es unter anderem
-darum, ob Leerzeilen das Ergebnis verfälschen.
+| Pull Request | Aufruf | Ergebnis der Prüfung |
+| --- | --- | --- |
+| [#1](https://github.com/Alex5475234/TodoApp/pull/1) · Alex5475234 | `sh filtern.sh hoch` | Drei Treffer. Bei `dringend` erscheint ein Aufrufhinweis. |
+| [#2](https://github.com/Alex5475234/TodoApp/pull/2) · lapwing934 | `sh zaehlen.sh` | 3 hoch, 3 mittel, 2 niedrig. Leerzeilen zählen nicht mit. |
 
-**Warum sollte `main` stabil bleiben?**\
-Alle starten ihre nächste Änderung von diesem Stand aus. Ein Fehler dort
-würde auch die Arbeit auf neuen Branches und die Vorführung betreffen.
+Im Pull Request lassen sich die Änderungen mit dem Zielbranch vergleichen und Rückmeldungen vor dem Merge festhalten. Die Prüfung erfolgte jeweils über das andere Konto. Ein stabiler Hauptbranch ist wichtig, weil neue Branches Fehler aus diesem Stand übernehmen würden.
+
+Nach den beiden Merges (`5082517` und `2a72332`) wurden beide lokalen Kopien mit `git pull --ff-only` auf denselben Stand gebracht.
