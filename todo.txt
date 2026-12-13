@@ -1,5 +1,5 @@
-Anforderungen prüfen
+[hoch] Anforderungen prüfen
 Wochenplanung testen
 Zeiterfassung dokumentieren
-Zeitbuchung für Aufgabe Q korrigieren
+[hoch] Zeitbuchung für Aufgabe Q korrigieren
 Arbeitspaket Freigabe anlegen
