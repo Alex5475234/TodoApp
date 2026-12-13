@@ -1,5 +1,5 @@
 [hoch] Anforderungen prüfen
-[mittel] Wochenplanung testen
+[mittell] Wochenplanung testen
 [niedrig] Zeiterfassung dokumentieren
 [hoch] Zeitbuchung für Aufgabe Q korrigieren
 [mittel] Arbeitspaket Freigabe anlegen
