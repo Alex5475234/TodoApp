@@ -4,3 +4,4 @@
 [hoch] Zeitbuchung für Aufgabe Q korrigieren
 [mittel] Arbeitspaket Freigabe anlegen
 [niedrig] Hilfetext zur Wochenplanung ergänzen
+[hoch] Löschsperre bei gebuchter Zeit testen
