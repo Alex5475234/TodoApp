@@ -161,10 +161,12 @@ zu aktualisieren. So gelangte die lokal ergänzte Prüfung des Paketfortschritts
 ## 10. Im Team arbeiten
 
 **Wie können mehrere Entwickler gleichzeitig arbeiten?**\
-Jeder arbeitet in einer eigenen Kopie auf einem eigenen Branch. Hier starteten
-beide Branches bei `d303966`. Nach je zwei Commits und dem Push wurden beide
-Änderungen in `main` integriert. Danach wurden beide lokalen Kopien mit
-`git pull --ff-only` abgeglichen.
+Jeder arbeitet in einer eigenen Kopie auf einem eigenen Branch. Für die Simulation
+wurden zwei GitHub-Konten verwendet. `Alex5475234` entwickelte den Filter,
+`lapwing934` die Zählfunktion. Beide Branches starteten bei `d303966`.
+Nach je zwei Commits, dem Push und der Prüfung beider Pull Requests wurden
+die Änderungen in `main` integriert. Anschließend wurden beide lokalen Kopien
+mit `git pull --ff-only` abgeglichen.
 
 **Wozu dienen Pull Requests bzw. Merge Requests?**\
 Sie zeigen die Unterschiede zum Zielbranch und bündeln die Rückmeldungen vor
@@ -176,7 +178,3 @@ darum, ob Leerzeilen das Ergebnis verfälschen.
 **Warum sollte `main` stabil bleiben?**\
 Alle starten ihre nächste Änderung von diesem Stand aus. Ein Fehler dort
 würde auch die Arbeit auf neuen Branches und die Vorführung betreffen.
-
-*Codex führte die Git-Befehle aus und verfasste die Antworten. In Szenario 10
-simulierte Codex die Zusammenarbeit mit zwei GitHub-Konten. Die Commits zum
-Filter stammen von `Alex5475234`, die zur Zählung von `lapwing934`.*
