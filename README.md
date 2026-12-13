@@ -1,4 +1,4 @@
-# TodoApp für APZ
+# TodoApp für APZ – Aufgaben mit Prioritäten
 
 UE Software Engineering · WS 2026/27 · Übung 4 · Gruppe P-05
 
