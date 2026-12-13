@@ -1,0 +1,3 @@
+Anforderungen prüfen
+Wochenplanung testen
+Zeiterfassung dokumentieren
