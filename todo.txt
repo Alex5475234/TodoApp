@@ -1,3 +1,5 @@
 Anforderungen prüfen
 Wochenplanung testen
 Zeiterfassung dokumentieren
+Zeitbuchung korrigieren
+Arbeitspaket Freigabe anlegen
